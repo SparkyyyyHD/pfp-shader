@@ -89,7 +89,7 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
        float h = height(rayPos.xz);
        if (abs(h-rayPos.y) < 5.0){
            if (map(rayPos.xz) > rayPos.y){
-               t = binarySearch(rayOrigin, rayDir, t, 0.1);
+               t = binarySearch(rayOrigin, rayDir, t, 0.01);
                rayPos = rayOrigin+rayDir*t;
                float scale = 0.05;
                vec3 n = terrainNormal(rayPos.xz, 0.001);
