@@ -3,7 +3,10 @@ bool isInSphere(vec3 spherePos, vec3 pos, float r){
 }
 
 vec2 worldToUV(vec2 p){
-    vec2 pixel = p / WORLD_SIZE * BUFFER_SIZE;
+    mat3 ca = setCamera(camOffset, vec3(ta.x, camOffset.y, ta.z), 0.0);
+    vec2 delta = p-camOffset.xz;
+    vec2 flatCameraSpace = (inverse(ca)*vec3(delta.x, 0.0, delta.y)).xz;
+    vec2 pixel = BUFFER_SIZE * (flatCameraSpace / WORLD_SIZE + vec2(0.5,0.0));
     return clamp(pixel / iResolution.xy, 0.0, 1.0);
 }
 
@@ -64,13 +67,11 @@ vec4 triplanarMap(sampler2D channel, vec3 p, vec3 normal, float scale){
 void mainImage( out vec4 fragColor, in vec2 fragCoord )
 {
    vec2 uv = (fragCoord * 2.0 - iResolution.xy) / iResolution.y;
-   vec3 rayOrigin = vec3(536.0, 0.0, 376.0);
-   rayOrigin.y = height(rayOrigin.xz) + 2.0; 
-    vec3 rayPos;
-   vec3 lightDir = normalize(vec3(1.0,1.0,1.0));
-   vec3 ta = vec3( 0.0, 5.0, 50.0 );
-   mat3 ca = setCamera( rayOrigin, ta, 0.0 );
-
+   vec3 rayOrigin = camOffset;
+   rayOrigin.y = height(rayOrigin.xz) + 20.0; 
+   vec3 rayPos;
+   vec3 lightDir = normalize(vec3(-0.5,1.0,-0.5));
+    mat3 ca = setCamera(camOffset, ta, 0.0);
    vec2  sphereScreen = vec2(-0.5, 0.31); 
    float sphereSize   = 0.44;             
    float sphereDist   = 16.0;            
@@ -89,7 +90,7 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
        float h = height(rayPos.xz);
        if (abs(h-rayPos.y) < 5.0){
            if (map(rayPos.xz) > rayPos.y){
-               t = binarySearch(rayOrigin, rayDir, t, 0.01);
+               t = binarySearch(rayOrigin, rayDir, t, max(WORLD_SIZE / BUFFER_SIZE, STEP_SIZE), 0.1);
                rayPos = rayOrigin+rayDir*t;
                float scale = 0.05;
                vec3 n = terrainNormal(rayPos.xz, 0.001);

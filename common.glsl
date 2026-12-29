@@ -1,5 +1,7 @@
 #define BUFFER_SIZE min(iResolution.x, iResolution.y)
 #define WORLD_SIZE (float(MAX_STEPS)*STEP_SIZE*max(iResolution.x/iResolution.y, 1.0))
+const vec3 camOffset = vec3(536.0, 0.0, -624.0);
+const vec3 ta = vec3( 0.0, 5.0, 50.0 );
 
 const int EROSION_OCTAVES = 5;
 const float BASE_AMP = 100.0f; 
@@ -16,13 +18,11 @@ const float NORMALIZATION = 0.5;
 const float GULLY_WEIGHT = 0.5;
 const float CELL_SCALE = 0.7;
 const float DETAIL = 1.5;
-
-const int MAX_STEPS = 200;
+const int MAX_STEPS = 500;
 const float STEP_SIZE = 3.0;
 const float PI = 3.1415;
 
-const int MAX_ATTEMPTS = 8;
-
+const int MAX_ATTEMPTS = 32;
 vec2 hash( in vec2 x ) 
 {
     const vec2 k = vec2( 0.3183099, 0.3678794 );
@@ -165,9 +165,9 @@ float map(vec2 p){
     return height;
 }
 
-float binarySearch(vec3 rayOrigin, vec3 rayDir, float t, float e){
-    float lowT = t-STEP_SIZE;
-    float highT = t;
+float binarySearch(vec3 rayOrigin, vec3 rayDir, float t, float step, float e){
+    float lowT = t-step;
+    float highT = t+step;
     float result;
     for(int attempt = 0;attempt<MAX_ATTEMPTS;attempt++){
         float attemptT = (lowT+highT)/2.0;
