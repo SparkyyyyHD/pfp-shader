@@ -1,6 +1,6 @@
 #define BUFFER_SIZE min(iResolution.x, iResolution.y)
 #define WORLD_SIZE (float(MAX_STEPS)*STEP_SIZE*max(iResolution.x/iResolution.y, 1.0))
-const vec3 camOffset = vec3(536.0, 0.0, -624.0);
+const vec3 camOffset = vec3(536.0, 0.0, -324.0);
 const vec3 ta = vec3( 0.0, 5.0, 50.0 );
 
 const int EROSION_OCTAVES = 5;
@@ -56,6 +56,11 @@ vec3 noised( in vec2 p )
     return vec3( va + u.x*(vb-va) + u.y*(vc-va) + u.x*u.y*(va-vb-vc+vd),   // value
                  ga + u.x*(gb-ga) + u.y*(gc-ga) + u.x*u.y*(ga-gb-gc+gd) +  // derivatives
                  du * (u.yx*(va-vb-vc+vd) + vec2(vb,vc) - va));
+}
+
+float smoothStep(float t){
+    float n = clamp(t, 0.0, 1.0);
+    return 3.0*n*n-2.0*n*n*n;
 }
 
 vec3 fbm(vec2 p, int octaves, float frequency, float amplitude, float lacunarity, float gain){
@@ -127,6 +132,14 @@ vec3 erosion(vec2 p, vec2 grad, float a, float f, float normalization){
     return vec3(a*stripes.x/magnitude,erosionGrad/magnitude);
 }
 
+float applyValley(vec2 p, float h){
+    float valley = -50.0;
+    vec2 forward = ta.xz-camOffset.xz;
+    float sideComponent = abs(dot(p-camOffset.xz, normalize(vec2(-forward.y, forward.x))));
+    float forwardComponent = dot(p-camOffset.xz, normalize(forward));
+    return mix(mix(valley,h,smoothStep(sideComponent/300.0)),h,smoothstep(500.0,600.0, forwardComponent));
+}
+
 float map(vec2 p){
     vec3 noiseD = fbm(p, BASE_OCTAVES, BASE_FREQ, BASE_AMP, BASE_LACUNARITY, BASE_GAIN);
     vec2 grad = noiseD.yz;
@@ -162,7 +175,7 @@ float map(vec2 p){
         amp*=EROSION_GAIN;
         freq*=EROSION_LACUNARITY;
     }
-    return height;
+    return applyValley(p,height);
 }
 
 float binarySearch(vec3 rayOrigin, vec3 rayDir, float t, float step, float e){
@@ -185,3 +198,4 @@ float binarySearch(vec3 rayOrigin, vec3 rayDir, float t, float step, float e){
     }
     return highT;
 }
+

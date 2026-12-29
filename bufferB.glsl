@@ -42,11 +42,12 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
     }
     vec2 grainFreq = vec2(8.0, 20.0);
     float grain = fbm(uv * grainFreq, 4, 1.0, 1.0, 2.0, 0.5).x;
-    vec3 palette = vec3(0.1, 0.15, 0.2);
+    vec3 palette = vec3(0.2, 0.25, 0.35);
     vec3 color = palette * (
         1.062
         + stone
         + 0.3 * grain
     );
+    //color = palette;
     fragColor = vec4(color,1.0);
 }

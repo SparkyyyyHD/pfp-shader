@@ -10,14 +10,9 @@ vec2 worldToUV(vec2 p){
     return clamp(pixel / iResolution.xy, 0.0, 1.0);
 }
 
-float smoothStep(float t){
-    float n = clamp(t, 0.0, 1.0);
-    return 3.0*n*n-2.0*n*n*n;
-}
-
 float height(vec2 p){
     float h = texture(iChannel0,worldToUV(p)).x;
-    return h;
+    return applyValley(p,h);
 }
 
 
@@ -88,7 +83,7 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
    for (int i = 0; i < MAX_STEPS; i++){
        rayPos = rayOrigin+rayDir*t; 
        float h = height(rayPos.xz);
-       if (abs(h-rayPos.y) < 5.0){
+       if (abs(h-rayPos.y) < 20.0){
            if (map(rayPos.xz) > rayPos.y){
                t = binarySearch(rayOrigin, rayDir, t, max(WORLD_SIZE / BUFFER_SIZE, STEP_SIZE), 0.1);
                rayPos = rayOrigin+rayDir*t;
